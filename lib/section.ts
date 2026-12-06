@@ -4,16 +4,32 @@ import { API_ROOT } from "@/lib/env";
  * 业务板块前台数据层（公开接口）。
  *
  * 数据源：
- * - GET /sections?locale=           板块列表（仅上线、按 order 升序）
- * - GET /sections/{slug}?locale=    板块详情（含六类已发布内容计数）
- * - GET /geo-articles|/articles|/tutorials|/products?section=  板块内内容
+ * - GET /sections?locale=           板块列表
+ * - GET /sections/{slug}?locale=    板块详情（含七类已发布内容计数与 content 配置）
+ * - GET /geo-articles|/articles|/products|/cases|/faqs?section=  板块内内容
  */
 
-export type SectionKind = "guides" | "blog" | "courses" | "products";
+export type SectionKind = "guides" | "blog" | "courses" | "cases";
 
-export type SectionThemeConfig = {
-  mode?: "inherit" | "custom";
-  theme?: string;
+export type SectionThemeConfig = { mode?: "inherit" | "custom"; theme?: string };
+
+export type SectionHero = {
+  eyebrow?: string;
+  title?: string;
+  subtitle?: string;
+  primaryCta?: { label?: string; href?: string };
+  secondaryCta?: { label?: string; href?: string };
+};
+
+export type SectionBoardType = { name?: string; tag?: string; desc?: string };
+export type SectionVenue = { code?: string; name?: string; desc?: string; tag?: string };
+export type SectionContact = { phone?: string; wechat?: string; address?: string; note?: string };
+
+export type SectionContent = {
+  hero?: SectionHero;
+  boardTypes?: SectionBoardType[];
+  venues?: SectionVenue[];
+  contact?: SectionContact;
 };
 
 export type Section = {
@@ -25,10 +41,11 @@ export type Section = {
   seoTitle?: string;
   seoDescription?: string;
   themeConfig?: SectionThemeConfig;
+  content?: SectionContent;
   icon?: { url?: string } | null;
   cover?: { url?: string } | null;
   order?: number;
-  /** 六类已发布内容计数，键为模型名：article / geo-article / tutorial / faq / product / download */
+  /** 七类已发布内容计数，键为模型名：article / geo-article / tutorial / faq / product / download / case */
   counts?: Record<string, number>;
 };
 
@@ -40,9 +57,19 @@ export type SectionItem = {
   excerpt?: string;
   publishedAt?: string;
   coverImage?: any;
+  price?: number | string | null;
+  priceRange?: string;
+  priceUnit?: string;
+  features?: unknown;
+  testimonial?: string;
+  clientName?: string;
+  question?: string;
+  answer?: string;
 };
 
-export const SECTION_KINDS: SectionKind[] = ["guides", "blog", "courses", "products"];
+export type SectionFaq = { question: string; answer: string };
+
+export const SECTION_KINDS: SectionKind[] = ["guides", "blog", "courses", "cases"];
 
 export const SECTION_KIND_META: Record<
   SectionKind,
@@ -50,11 +77,11 @@ export const SECTION_KIND_META: Record<
 > = {
   guides: { endpoint: "/geo-articles", countKey: "geo-article", zh: "攻略指南", en: "Guides" },
   blog: { endpoint: "/articles", countKey: "article", zh: "资讯文章", en: "Blog" },
-  courses: { endpoint: "/tutorials", countKey: "tutorial", zh: "课程教程", en: "Courses" },
-  products: { endpoint: "/products", countKey: "product", zh: "产品服务", en: "Products" },
+  courses: { endpoint: "/products", countKey: "product", zh: "课程", en: "Courses" },
+  cases: { endpoint: "/cases", countKey: "case", zh: "教学案例", en: "Cases" },
 };
 
-/** 已存在的前台详情路由前缀；未列出的类型暂只展示标题，避免指向不存在的页面 */
+/** 已存在的详情路由；courses / cases 首期不产生链接 */
 const DETAIL_ROUTE: Partial<Record<SectionKind, string>> = {
   guides: "/geo-article",
   blog: "/articles",
@@ -81,6 +108,12 @@ export function sectionItemPath(locale: string, slug: string, kind: SectionKind)
   return locale === "en" ? `/en${base}` : base;
 }
 
+/** 主题解析：custom 用板块主题，inherit 用站点默认（当前由调用方传 amber） */
+export function resolveSectionTheme(section: Section, siteDefault = "amber"): string {
+  const cfg = section.themeConfig || {};
+  return cfg.mode === "custom" && cfg.theme ? cfg.theme : siteDefault;
+}
+
 async function getJson(url: string): Promise<any | null> {
   try {
     const res = await fetch(url);
@@ -102,6 +135,14 @@ function normalizeItem(raw: any): SectionItem | null {
     excerpt: raw?.excerpt ?? raw?.summary ?? undefined,
     publishedAt: raw?.publishedAt,
     coverImage: raw?.coverImage,
+    price: raw?.price ?? undefined,
+    priceRange: raw?.priceRange ?? undefined,
+    priceUnit: raw?.priceUnit ?? undefined,
+    features: raw?.features ?? undefined,
+    testimonial: raw?.testimonial ?? undefined,
+    clientName: raw?.clientName ?? undefined,
+    question: raw?.question ?? undefined,
+    answer: raw?.answer ?? undefined,
   };
 }
 
@@ -140,11 +181,28 @@ export async function listSectionHighlights(
   locale: string,
   limit = 6
 ): Promise<{ kind: SectionKind; items: SectionItem[] }[]> {
-  const results = await Promise.all(
+  return Promise.all(
     SECTION_KINDS.map(async (kind) => ({
       kind,
       items: await listSectionContent(kind, sectionSlug, locale, limit),
     }))
   );
-  return results;
+}
+
+/** 板块问答：仅取已发布，默认 8 条 */
+export async function listSectionFaqs(
+  sectionSlug: string,
+  locale: string,
+  limit = 8
+): Promise<SectionFaq[]> {
+  const data = await getJson(
+    `${API_ROOT}/faqs?section=${encodeURIComponent(sectionSlug)}&locale=${encodeURIComponent(locale)}&pageSize=${limit}`
+  );
+  const list = Array.isArray(data) ? data : data?.results ?? [];
+  return list
+    .map((raw: any) => ({
+      question: String(raw?.question ?? "").trim(),
+      answer: String(raw?.answer ?? "").trim(),
+    }))
+    .filter((f: SectionFaq) => f.question && f.answer);
 }
