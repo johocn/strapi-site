@@ -3,6 +3,7 @@ import { DEFAULT_LOCALE } from "@/lib/i18n";
 import { getSiteConfig } from "@/lib/site-config";
 import { SITE_URL } from "@/lib/env";
 import "./globals.css";
+import "./ski-theme.css";
 
 export const metadata: Metadata = {
   title: {

@@ -6,6 +6,7 @@ import {
   SECTION_KINDS,
   getSection,
   listSectionContent,
+  listSectionFaqs,
   listSectionHighlights,
   listSections,
   sectionKindLabel,
@@ -77,9 +78,17 @@ export default async function SectionPage({
   if (!section) notFound();
 
   if (!route.kind) {
-    const highlights = await listSectionHighlights(section.slug, route.locale);
+    const [highlights, faqs] = await Promise.all([
+      listSectionHighlights(section.slug, route.locale),
+      listSectionFaqs(section.slug, route.locale),
+    ]);
     return (
-      <SectionHomeView section={section} locale={route.locale} highlights={highlights} />
+      <SectionHomeView
+        section={section}
+        locale={route.locale}
+        highlights={highlights}
+        faqs={faqs}
+      />
     );
   }
 

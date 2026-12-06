@@ -6,7 +6,7 @@ import Hero from "@/components/modules/Hero";
 import ArticleFeed from "@/components/modules/ArticleFeed";
 import MapBlock from "@/components/modules/MapBlock";
 import { SectionHomeView } from "@/components/views/SectionView";
-import { listSections, getSection, listSectionHighlights } from "@/lib/section";
+import { listSections, getSection, listSectionFaqs, listSectionHighlights } from "@/lib/section";
 import { parseSectionRoute } from "@/lib/section-route";
 import type { GeoArticleType } from "@/lib/geo-article";
 
@@ -110,12 +110,16 @@ export default async function HomePage({
   if (sectionRoute) {
     const section = await getSection(sectionRoute.sectionSlug, sectionRoute.locale);
     if (section) {
-      const highlights = await listSectionHighlights(section.slug, sectionRoute.locale);
+      const [highlights, faqs] = await Promise.all([
+        listSectionHighlights(section.slug, sectionRoute.locale),
+        listSectionFaqs(section.slug, sectionRoute.locale),
+      ]);
       return (
         <SectionHomeView
           section={section}
           locale={sectionRoute.locale}
           highlights={highlights}
+          faqs={faqs}
         />
       );
     }
