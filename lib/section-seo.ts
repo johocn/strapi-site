@@ -1,10 +1,83 @@
 /** 板块页结构化数据生成（与 lib/geo-seo.ts 同层） */
 
+import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/env";
+import {
+  sectionItemPath,
+  type Section,
+  type SectionItemDetail,
+  type SectionKind,
+} from "@/lib/section";
+
 function stripHtml(input: string): string {
   return String(input || "")
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+const AVAILABILITY: Record<string, string> = {
+  in_stock: "https://schema.org/InStock",
+  out_of_stock: "https://schema.org/OutOfStock",
+  pre_order: "https://schema.org/PreOrder",
+};
+
+/** 课程输出 Product + Offer，案例输出 Article；信息不足返回 null */
+export function buildSectionItemJsonLd(
+  kind: SectionKind,
+  item: SectionItemDetail,
+  section: Section,
+  url: string
+): Record<string, unknown> | null {
+  if (kind === "courses") {
+    const price = item.price == null ? null : Number(item.price);
+    if (price === null || !Number.isFinite(price)) return null;
+    return {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: item.title,
+      description: stripHtml(item.excerpt || item.seoDescription || ""),
+      brand: { "@type": "Organization", name: section.name },
+      offers: {
+        "@type": "Offer",
+        price: price.toFixed(2),
+        priceCurrency: item.currency || "CNY",
+        availability: AVAILABILITY[String(item.availability || "in_stock")] || AVAILABILITY.in_stock,
+        url,
+      },
+    };
+  }
+
+  if (kind === "cases") {
+    return {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: item.title,
+      description: stripHtml(item.excerpt || item.seoDescription || ""),
+      articleSection: section.name,
+      mainEntityOfPage: url,
+      publisher: { "@type": "Organization", name: section.name },
+    };
+  }
+
+  return null;
+}
+
+/** 板块内容详情页 metadata */
+export function buildSectionItemMetadata(
+  section: Section,
+  locale: string,
+  kind: SectionKind,
+  item: SectionItemDetail
+): Metadata {
+  const path = sectionItemPath(locale, section.slug, item.slug, kind);
+  return {
+    title: item.seoTitle || `${item.title} · ${section.name} | joho.cn`,
+    description:
+      item.seoDescription || item.excerpt || section.seoDescription || section.description || undefined,
+    alternates: path ? { canonical: `${SITE_URL}${path}` } : undefined,
+    robots: item.allowIndex === false ? { index: false, follow: false } : undefined,
+  };
 }
 
 /**

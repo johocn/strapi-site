@@ -75,12 +75,18 @@
   color: var(--ski-body, #33322d);
   min-height: 60vh;
   padding: 0 24px 64px;
+  transition: background-color .25s ease, color .25s ease;
 }
 
 .section-page h1,
 .section-page h2,
 .section-page h3 {
   color: var(--ski-ink, #141413);
+}
+
+.ski-hero,
+.ski-block {
+  scroll-margin-top: 88px;
 }
 
 .ski-hero {
@@ -154,9 +160,16 @@
   border-radius: var(--ski-radius, 18px);
   padding: 18px 20px;
   box-shadow: var(--ski-shadow, none);
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.ski-card:hover {
+  border-color: var(--ski-primary, #b4512c);
+  transform: translateY(-2px);
 }
 
 .ski-card a {
+  display: block;
   color: inherit;
   text-decoration: none;
 }
@@ -196,6 +209,10 @@
 .ski-empty {
   color: var(--ski-mute, #6f6d64);
   font-size: 14px;
+  padding: 18px;
+  text-align: center;
+  border: 1px dashed var(--ski-line, rgba(20,20,19,.12));
+  border-radius: var(--ski-radius, 18px);
 }
 
 .ski-faq details {
@@ -205,16 +222,220 @@
 
 .ski-faq summary {
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 500;
   color: var(--ski-ink, #141413);
+  list-style: none;
+  padding: 4px 0;
+}
+
+.ski-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.ski-faq summary::before {
+  content: "+";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 14px;
+  color: var(--ski-primary-deep, #8f4526);
+  background: var(--ski-primary-wash, #f8ede6);
+  transition: transform .2s ease;
+}
+
+.ski-faq details[open] summary::before {
+  content: "−";
+}
+
+.ski-faq summary:hover {
+  color: var(--ski-primary-deep, #8f4526);
 }
 
 .ski-faq p {
-  margin-top: 8px;
+  margin: 8px 0 0 30px;
   color: var(--ski-body, #33322d);
 }
 
 .ski-contact p {
   margin: 6px 0;
   color: var(--ski-body, #33322d);
+}
+
+/* ===== 列表页头部 ===== */
+.ski-list-head {
+  padding-top: 40px;
+}
+
+.ski-list-head h1 {
+  font-size: clamp(22px, 3vw, 30px);
+  margin: 10px 0 4px;
+}
+
+.ski-list-count {
+  color: var(--ski-mute, #6f6d64);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.ski-back {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  color: var(--ski-primary-deep, #8f4526);
+  text-decoration: none;
+}
+
+.ski-back:hover {
+  text-decoration: underline;
+}
+
+/* ===== 详情页 ===== */
+.ski-detail {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 0 24px;
+}
+
+.ski-detail-head h1 {
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.25;
+  margin: 14px 0 10px;
+}
+
+.ski-detail-lead {
+  color: var(--ski-mute, #6f6d64);
+  font-size: 17px;
+}
+
+.ski-detail-price {
+  margin-top: 14px;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--ski-primary-deep, #8f4526);
+}
+
+.ski-feature-list,
+.ski-result-list {
+  list-style: none;
+  margin: 24px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.ski-feature-list li,
+.ski-result-list li {
+  background: var(--ski-surface, #fff);
+  border: 1px solid var(--ski-line, rgba(20,20,19,.12));
+  border-radius: var(--ski-radius, 18px);
+  padding: 14px 16px;
+}
+
+.ski-feature-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ski-feature-list span,
+.ski-result-list span {
+  color: var(--ski-mute, #6f6d64);
+  font-size: 13px;
+}
+
+.ski-result-list strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--ski-ink, #141413);
+}
+
+.ski-detail-body {
+  margin-top: 8px;
+  line-height: 1.75;
+}
+
+.ski-detail-body h2 {
+  font-size: 20px;
+  margin: 28px 0 10px;
+}
+
+.ski-detail-body ul,
+.ski-detail-body ol {
+  padding-left: 22px;
+}
+
+.ski-detail-body li {
+  margin: 6px 0;
+}
+
+.ski-detail-body a {
+  color: var(--ski-primary-deep, #8f4526);
+}
+
+.ski-detail-section {
+  margin-top: 28px;
+}
+
+.ski-detail-section h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.ski-detail-quote {
+  margin: 28px 0 0;
+  padding: 18px 20px;
+  background: var(--ski-primary-wash, #f8ede6);
+  border-left: 4px solid var(--ski-primary, #b4512c);
+  border-radius: var(--ski-radius, 18px);
+  color: var(--ski-ink, #141413);
+}
+
+.ski-detail-quote footer {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ski-mute, #6f6d64);
+}
+
+.ski-detail-actions {
+  margin-top: 28px;
+}
+
+/* ===== 移动端 ===== */
+@media (max-width: 640px) {
+  .section-page {
+    padding: 0 16px 48px;
+  }
+
+  .ski-hero {
+    padding: 40px 0 24px;
+  }
+
+  .ski-block {
+    padding: 26px 0;
+  }
+
+  .ski-actions .ski-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .ski-grid,
+  .ski-feature-list,
+  .ski-result-list {
+    grid-template-columns: 1fr;
+  }
+
+  .ski-detail {
+    padding-top: 28px;
+  }
+
+  .ski-faq p {
+    margin-left: 0;
+  }
 }

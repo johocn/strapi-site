@@ -67,6 +67,20 @@ export type SectionItem = {
   answer?: string;
 };
 
+export type SectionItemDetail = SectionItem & {
+  content?: string;
+  tagline?: string;
+  challenge?: string;
+  solution?: string;
+  results?: { label?: string; value?: string }[];
+  testimonialAuthor?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  allowIndex?: boolean;
+  currency?: string;
+  availability?: string;
+};
+
 export type SectionFaq = { question: string; answer: string };
 
 export const SECTION_KINDS: SectionKind[] = ["guides", "blog", "courses", "cases"];
@@ -81,7 +95,7 @@ export const SECTION_KIND_META: Record<
   cases: { endpoint: "/cases", countKey: "case", zh: "教学案例", en: "Cases" },
 };
 
-/** 已存在的详情路由；courses / cases 首期不产生链接 */
+/** 独立详情路由（不带板块前缀）；courses / cases 走 /{section}/{kind}/{slug} */
 const DETAIL_ROUTE: Partial<Record<SectionKind, string>> = {
   guides: "/geo-article",
   blog: "/articles",
@@ -101,8 +115,14 @@ export function sectionCount(section: Section, kind: SectionKind): number {
 }
 
 /** 板块内内容的详情链接（无对应详情页时返回 null） */
-export function sectionItemPath(locale: string, slug: string, kind: SectionKind): string | null {
-  const prefix = DETAIL_ROUTE[kind];
+export function sectionItemPath(
+  locale: string,
+  sectionSlug: string,
+  slug: string,
+  kind: SectionKind
+): string | null {
+  const prefix =
+    kind === "courses" || kind === "cases" ? `/${sectionSlug}/${kind}` : DETAIL_ROUTE[kind];
   if (!prefix) return null;
   const base = `${prefix}/${encodeURIComponent(slug)}`;
   return locale === "en" ? `/en${base}` : base;
@@ -132,7 +152,7 @@ function normalizeItem(raw: any): SectionItem | null {
     documentId: raw?.documentId,
     title: String(raw?.title ?? raw?.name ?? raw?.question ?? slug),
     slug,
-    excerpt: raw?.excerpt ?? raw?.summary ?? undefined,
+    excerpt: raw?.excerpt ?? raw?.summary ?? raw?.metaDescription ?? undefined,
     publishedAt: raw?.publishedAt,
     coverImage: raw?.coverImage,
     price: raw?.price ?? undefined,
@@ -173,6 +193,37 @@ export async function listSectionContent(
   );
   const list = Array.isArray(data) ? data : data?.results ?? [];
   return list.map(normalizeItem).filter(Boolean) as SectionItem[];
+}
+
+/** 板块内容详情：仅 courses / cases 使用，且校验内容确实属于该板块 */
+export async function getSectionItemDetail(
+  kind: SectionKind,
+  sectionSlug: string,
+  slug: string,
+  locale: string
+): Promise<SectionItemDetail | null> {
+  if (kind !== "courses" && kind !== "cases") return null;
+  const { endpoint } = SECTION_KIND_META[kind];
+  const [data, listed] = await Promise.all([
+    getJson(`${API_ROOT}${endpoint}/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`),
+    listSectionContent(kind, sectionSlug, locale),
+  ]);
+  const item = normalizeItem(data);
+  if (!item || !listed.some((entry) => entry.slug === item.slug)) return null;
+  return {
+    ...item,
+    content: data?.content ?? undefined,
+    tagline: data?.tagline ?? undefined,
+    challenge: data?.challenge ?? undefined,
+    solution: data?.solution ?? undefined,
+    results: Array.isArray(data?.results) ? data.results : undefined,
+    testimonialAuthor: data?.testimonialAuthor ?? undefined,
+    seoTitle: data?.seoTitle ?? undefined,
+    seoDescription: data?.seoDescription ?? undefined,
+    allowIndex: data?.allowIndex,
+    currency: data?.currency ?? undefined,
+    availability: data?.availability ?? undefined,
+  };
 }
 
 /** 板块首页聚合：各类型取前 N 条 */

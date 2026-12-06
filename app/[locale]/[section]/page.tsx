@@ -42,7 +42,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; section: string }>;
 }): Promise<Metadata> {
   const { locale: first, section: second } = await params;
-  const route = parseSectionRoute(first, second);
+  const route = parseSectionRoute([first, second]);
   if (!route) return {};
   const section = await getSection(route.sectionSlug, route.locale);
   if (!section) return {};
@@ -56,12 +56,14 @@ export async function generateMetadata({
   }
 
   const label = sectionKindLabel(route.kind, route.locale);
+  const items = await listSectionContent(route.kind, section.slug, route.locale);
   return {
     title: `${label} · ${section.name} | joho.cn`,
     description: section.seoDescription || section.description || undefined,
     alternates: {
       canonical: `${SITE_URL}${sectionPath(route.locale, section.slug, route.kind)}`,
     },
+    robots: items.length === 0 ? { index: false, follow: false } : undefined,
   };
 }
 
@@ -71,7 +73,7 @@ export default async function SectionPage({
   params: Promise<{ locale: string; section: string }>;
 }) {
   const { locale: first, section: second } = await params;
-  const route = parseSectionRoute(first, second);
+  const route = parseSectionRoute([first, second]);
   if (!route) notFound();
 
   const section = await getSection(route.sectionSlug, route.locale);

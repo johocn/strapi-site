@@ -51,12 +51,14 @@ function ItemCard({
   item,
   kind,
   locale,
+  sectionSlug,
 }: {
   item: SectionItem;
   kind: SectionKind;
   locale: string;
+  sectionSlug: string;
 }) {
-  const href = sectionItemPath(locale, item.slug, kind);
+  const href = sectionItemPath(locale, sectionSlug, item.slug, kind);
   const price = item.price ?? item.priceRange;
   const body = (
     <>
@@ -79,16 +81,24 @@ function ItemList({
   items,
   kind,
   locale,
+  sectionSlug,
 }: {
   items: SectionItem[];
   kind: SectionKind;
   locale: string;
+  sectionSlug: string;
 }) {
   if (items.length === 0) return <p className="ski-empty">暂无内容</p>;
   return (
     <ul className="ski-grid">
       {items.map((item) => (
-        <ItemCard key={item.id || item.slug} item={item} kind={kind} locale={locale} />
+        <ItemCard
+          key={item.id || item.slug}
+          item={item}
+          kind={kind}
+          locale={locale}
+          sectionSlug={sectionSlug}
+        />
       ))}
     </ul>
   );
@@ -116,7 +126,10 @@ export function SectionHomeView({
 
   const listEntries = highlights.flatMap(({ kind, items }) =>
     items
-      .map((item) => ({ name: item.title, path: sectionItemPath(locale, item.slug, kind) }))
+      .map((item) => ({
+        name: item.title,
+        path: sectionItemPath(locale, section.slug, item.slug, kind),
+      }))
       .filter((entry): entry is { name: string; path: string } => !!entry.path)
   );
   const listItems = listEntries.map((entry, index) => ({
@@ -161,12 +174,12 @@ export function SectionHomeView({
 
       <section className="ski-block" id="courses">
         <h2>课程</h2>
-        <ItemList items={kindItems("courses")} kind="courses" locale={locale} />
+        <ItemList items={kindItems("courses")} kind="courses" locale={locale} sectionSlug={section.slug} />
       </section>
 
       <section className="ski-block" id="cases">
         <h2>教学案例展示</h2>
-        <ItemList items={kindItems("cases")} kind="cases" locale={locale} />
+        <ItemList items={kindItems("cases")} kind="cases" locale={locale} sectionSlug={section.slug} />
       </section>
 
       <section className="ski-block" id="venues">
@@ -185,12 +198,12 @@ export function SectionHomeView({
 
       <section className="ski-block" id="guides">
         <h2>来之前先看懂</h2>
-        <ItemList items={kindItems("guides")} kind="guides" locale={locale} />
+        <ItemList items={kindItems("guides")} kind="guides" locale={locale} sectionSlug={section.slug} />
       </section>
 
       <section className="ski-block" id="articles">
         <h2>本地资讯</h2>
-        <ItemList items={kindItems("blog")} kind="blog" locale={locale} />
+        <ItemList items={kindItems("blog")} kind="blog" locale={locale} sectionSlug={section.slug} />
       </section>
 
       <section className="ski-block" id="faq">
@@ -245,11 +258,15 @@ export function SectionListView({
   return (
     <main className="section-page" data-ski-theme={theme}>
       <SkiThemePreview />
-      <section className="ski-block">
-        <h2>
+      <section className="ski-block ski-list-head">
+        <Link className="ski-back" href={sectionPath(locale, section.slug)}>
+          ← {section.name}
+        </Link>
+        <h1>
           {section.name} · {SECTION_KIND_META[kind][locale === "en" ? "en" : "zh"]}
-        </h2>
-        <ItemList items={items} kind={kind} locale={locale} />
+        </h1>
+        <p className="ski-list-count">共 {items.length} 条内容</p>
+        <ItemList items={items} kind={kind} locale={locale} sectionSlug={section.slug} />
       </section>
     </main>
   );

@@ -77,7 +77,7 @@ export async function generateMetadata({
   const locale = normalizeLocale(rawLocale) ?? DEFAULT_LOCALE;
 
   // 板块首页元数据：首段未命中语言时按板块 slug 解析
-  const sectionRoute = normalizeLocale(rawLocale) ? null : parseSectionRoute(rawLocale);
+  const sectionRoute = normalizeLocale(rawLocale) ? null : parseSectionRoute([rawLocale || ""]);
   if (sectionRoute) {
     const section = await getSection(sectionRoute.sectionSlug, sectionRoute.locale);
     if (section) {
@@ -106,7 +106,7 @@ export default async function HomePage({
   const locale = normalizeLocale(rawLocale) ?? DEFAULT_LOCALE;
 
   // 板块首页：首段未命中语言 → 当作板块 slug；查不到板块时回退站点首页
-  const sectionRoute = normalizeLocale(rawLocale) ? null : parseSectionRoute(rawLocale);
+  const sectionRoute = normalizeLocale(rawLocale) ? null : parseSectionRoute([rawLocale || ""]);
   if (sectionRoute) {
     const section = await getSection(sectionRoute.sectionSlug, sectionRoute.locale);
     if (section) {
