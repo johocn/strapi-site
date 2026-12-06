@@ -406,6 +406,80 @@
   margin-top: 28px;
 }
 
+/* ===== 模块标题与分类导航 ===== */
+.ski-block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ski-block-head h2 {
+  margin-bottom: 0;
+}
+
+.ski-more {
+  flex: none;
+  font-size: 14px;
+  color: var(--ski-primary-deep, #8f4526);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ski-more:hover {
+  text-decoration: underline;
+}
+
+.ski-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 22px;
+}
+
+.ski-tab {
+  font-size: 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ski-line, rgba(20,20,19,.12));
+  background: var(--ski-surface, #fff);
+  color: var(--ski-body, #33322d);
+  text-decoration: none;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.ski-tab:hover {
+  border-color: var(--ski-primary, #b4512c);
+  color: var(--ski-primary-deep, #8f4526);
+}
+
+.ski-tab.is-active {
+  background: var(--ski-primary, #b4512c);
+  border-color: var(--ski-primary, #b4512c);
+  color: var(--ski-on-primary, #fff);
+}
+
+.ski-detail-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ski-line, rgba(20,20,19,.12));
+}
+
+.ski-detail-nav a {
+  font-size: 14px;
+  color: var(--ski-primary-deep, #8f4526);
+  text-decoration: none;
+}
+
+.ski-detail-nav a:hover {
+  text-decoration: underline;
+}
+
 /* ===== 移动端 ===== */
 @media (max-width: 640px) {
   .section-page {

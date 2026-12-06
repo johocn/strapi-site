@@ -125,6 +125,14 @@ export function SectionDetailView({
             ) : null}
           </>
         )}
+        <nav className="ski-detail-nav">
+          <Link href={sectionPath(locale, section.slug, kind)}>
+            ← 返回全部{sectionKindLabel(kind, locale)}
+          </Link>
+          <Link href={sectionPath(locale, section.slug, isCourse ? "cases" : "courses")}>
+            {isCourse ? "看看教学案例 →" : "了解课程 →"}
+          </Link>
+        </nav>
       </article>
       {jsonLd ? <JsonLd data={jsonLd} /> : null}
     </main>

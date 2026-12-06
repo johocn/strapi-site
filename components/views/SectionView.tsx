@@ -104,6 +104,17 @@ function ItemList({
   );
 }
 
+function ModuleHead({ title, href }: { title: string; href: string }) {
+  return (
+    <div className="ski-block-head">
+      <h2>{title}</h2>
+      <Link className="ski-more" href={href}>
+        查看全部 →
+      </Link>
+    </div>
+  );
+}
+
 type SectionCommonProps = { section: Section; locale: string };
 
 /** 板块首页：九模块 + ItemList + FAQPage */
@@ -173,12 +184,12 @@ export function SectionHomeView({
       </section>
 
       <section className="ski-block" id="courses">
-        <h2>课程</h2>
+        <ModuleHead title="课程" href={sectionPath(locale, section.slug, "courses")} />
         <ItemList items={kindItems("courses")} kind="courses" locale={locale} sectionSlug={section.slug} />
       </section>
 
       <section className="ski-block" id="cases">
-        <h2>教学案例展示</h2>
+        <ModuleHead title="教学案例展示" href={sectionPath(locale, section.slug, "cases")} />
         <ItemList items={kindItems("cases")} kind="cases" locale={locale} sectionSlug={section.slug} />
       </section>
 
@@ -197,12 +208,12 @@ export function SectionHomeView({
       </section>
 
       <section className="ski-block" id="guides">
-        <h2>来之前先看懂</h2>
+        <ModuleHead title="来之前先看懂" href={sectionPath(locale, section.slug, "guides")} />
         <ItemList items={kindItems("guides")} kind="guides" locale={locale} sectionSlug={section.slug} />
       </section>
 
       <section className="ski-block" id="articles">
-        <h2>本地资讯</h2>
+        <ModuleHead title="本地资讯" href={sectionPath(locale, section.slug, "blog")} />
         <ItemList items={kindItems("blog")} kind="blog" locale={locale} sectionSlug={section.slug} />
       </section>
 
@@ -266,6 +277,18 @@ export function SectionListView({
           {section.name} · {SECTION_KIND_META[kind][locale === "en" ? "en" : "zh"]}
         </h1>
         <p className="ski-list-count">共 {items.length} 条内容</p>
+        <nav className="ski-tabs" aria-label="板块内容分类">
+          {SECTION_KINDS.map((k) => (
+            <Link
+              key={k}
+              className={k === kind ? "ski-tab is-active" : "ski-tab"}
+              href={sectionPath(locale, section.slug, k)}
+              aria-current={k === kind ? "page" : undefined}
+            >
+              {SECTION_KIND_META[k][locale === "en" ? "en" : "zh"]}
+            </Link>
+          ))}
+        </nav>
         <ItemList items={items} kind={kind} locale={locale} sectionSlug={section.slug} />
       </section>
     </main>
