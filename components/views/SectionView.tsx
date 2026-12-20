@@ -172,6 +172,22 @@ export function SectionHomeView({
     url: `${SITE_URL}${entry.path}`,
   }));
   const faqJsonLd = buildFaqJsonLd(faqs);
+  const serviceJsonLd = contact.phone
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        name: `${section.name}教学服务`,
+        serviceType: "滑雪教学",
+        areaServed: { "@type": "Place", name: "吉林市" },
+        provider: {
+          "@type": "Organization",
+          name: hero.eyebrow || section.name,
+          telephone: contact.phone,
+          url: canonical,
+        },
+        url: canonical,
+      }
+    : null;
   const kindItems = (kind: SectionKind) => highlights.find((h) => h.kind === kind)?.items ?? [];
 
   return (
@@ -294,6 +310,7 @@ export function SectionHomeView({
         />
       ) : null}
       {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
+      {serviceJsonLd ? <JsonLd data={serviceJsonLd} /> : null}
     </main>
   );
 }
