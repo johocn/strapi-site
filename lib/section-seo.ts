@@ -4,10 +4,12 @@ import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/env";
 import {
   sectionItemPath,
+  sectionKindLabel,
   type Section,
   type SectionItemDetail,
   type SectionKind,
 } from "@/lib/section";
+import { sectionPath } from "@/lib/section-route";
 
 function stripHtml(input: string): string {
   return String(input || "")
@@ -63,6 +65,36 @@ export function buildSectionItemJsonLd(
   return null;
 }
 
+/** 板块首页 / 列表页 metadata（含 canonical 与分享信息） */
+export function buildSectionMetadata(
+  section: Section,
+  locale: string,
+  kind?: SectionKind | null,
+  indexable = true
+): Metadata {
+  const path = sectionPath(locale, section.slug, kind || null);
+  const url = `${SITE_URL}${path}`;
+  const title = kind
+    ? `${sectionKindLabel(kind, locale)} · ${section.name} | joho.cn`
+    : section.seoTitle || `${section.name} | joho.cn`;
+  const description =
+    section.seoDescription || section.description || undefined;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    robots: indexable ? undefined : { index: false, follow: false },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: "website",
+      siteName: "joho.cn",
+      locale: locale === "en" ? "en_US" : "zh_CN",
+    },
+  };
+}
+
 /** 板块内容详情页 metadata */
 export function buildSectionItemMetadata(
   section: Section,
@@ -71,12 +103,23 @@ export function buildSectionItemMetadata(
   item: SectionItemDetail
 ): Metadata {
   const path = sectionItemPath(locale, section.slug, item.slug, kind);
+  const url = path ? `${SITE_URL}${path}` : undefined;
+  const title = item.seoTitle || `${item.title} · ${section.name} | joho.cn`;
+  const description =
+    item.seoDescription || item.excerpt || section.seoDescription || section.description || undefined;
   return {
-    title: item.seoTitle || `${item.title} · ${section.name} | joho.cn`,
-    description:
-      item.seoDescription || item.excerpt || section.seoDescription || section.description || undefined,
+    title,
+    description,
     alternates: path ? { canonical: `${SITE_URL}${path}` } : undefined,
     robots: item.allowIndex === false ? { index: false, follow: false } : undefined,
+    openGraph: {
+      title,
+      description,
+      url,
+      type: kind === "cases" ? "article" : "website",
+      siteName: "joho.cn",
+      locale: locale === "en" ? "en_US" : "zh_CN",
+    },
   };
 }
 

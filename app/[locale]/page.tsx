@@ -7,6 +7,7 @@ import ArticleFeed from "@/components/modules/ArticleFeed";
 import MapBlock from "@/components/modules/MapBlock";
 import { SectionHomeView } from "@/components/views/SectionView";
 import { listSections, getSection, listSectionFaqs, listSectionHighlights } from "@/lib/section";
+import { buildSectionMetadata } from "@/lib/section-seo";
 import { parseSectionRoute } from "@/lib/section-route";
 import type { GeoArticleType } from "@/lib/geo-article";
 
@@ -80,13 +81,7 @@ export async function generateMetadata({
   const sectionRoute = normalizeLocale(rawLocale) ? null : parseSectionRoute([rawLocale || ""]);
   if (sectionRoute) {
     const section = await getSection(sectionRoute.sectionSlug, sectionRoute.locale);
-    if (section) {
-      return {
-        title: section.seoTitle || `${section.name} | joho.cn`,
-        description: section.seoDescription || section.description || undefined,
-        alternates: { canonical: `${SITE_URL}/${section.slug}` },
-      };
-    }
+    if (section) return buildSectionMetadata(section, sectionRoute.locale);
   }
 
   const site = await getSiteInfo();

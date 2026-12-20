@@ -47,6 +47,12 @@ function JsonLd({ data }: { data: Record<string, unknown> }) {
   );
 }
 
+function formatDate(value?: string): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
+}
+
 function ItemCard({
   item,
   kind,
@@ -60,18 +66,30 @@ function ItemCard({
 }) {
   const href = sectionItemPath(locale, sectionSlug, item.slug, kind);
   const price = item.price ?? item.priceRange;
+  const date = formatDate(item.publishedAt);
   const body = (
     <>
       <h3>{item.title}</h3>
       {kind === "courses" ? (
-        <p className="ski-price">
-          {price ? `${price}${item.priceUnit ? ` / ${item.priceUnit}` : ""}` : "咨询报价"}
-        </p>
+        <>
+          <p className="ski-price">
+            {price ? `${price}${item.priceUnit ? ` / ${item.priceUnit}` : ""}` : "咨询报价"}
+          </p>
+          {item.excerpt ? <p className="ski-card-desc">{item.excerpt}</p> : null}
+        </>
       ) : null}
-      {kind === "cases" && item.testimonial ? (
-        <blockquote className="ski-quote">{item.testimonial}</blockquote>
+      {kind === "cases" ? (
+        <>
+          {item.testimonial ? <blockquote className="ski-quote">{item.testimonial}</blockquote> : null}
+          {item.clientName ? <p className="ski-meta">{item.clientName}</p> : null}
+        </>
       ) : null}
-      {kind !== "courses" && kind !== "cases" && item.excerpt ? <p>{item.excerpt}</p> : null}
+      {kind === "guides" || kind === "blog" ? (
+        <>
+          {item.excerpt ? <p>{item.excerpt}</p> : null}
+          {date ? <p className="ski-meta">{date}</p> : null}
+        </>
+      ) : null}
     </>
   );
   return <li className="ski-card">{href ? <Link href={href}>{body}</Link> : body}</li>;

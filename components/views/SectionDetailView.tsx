@@ -42,6 +42,31 @@ export function SectionDetailView({
   const isCourse = kind === "courses";
   const features = Array.isArray(item.features) ? (item.features as Feature[]) : [];
   const results = Array.isArray(item.results) ? item.results : [];
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "首页",
+        item: `${SITE_URL}${locale === "en" ? "/en" : "/"}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: section.name,
+        item: `${SITE_URL}${sectionPath(locale, section.slug)}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: sectionKindLabel(kind, locale),
+        item: `${SITE_URL}${sectionPath(locale, section.slug, kind)}`,
+      },
+      { "@type": "ListItem", position: 4, name: item.title, item: canonical },
+    ],
+  };
 
   return (
     <main className="section-page" data-ski-theme={theme}>
@@ -135,6 +160,7 @@ export function SectionDetailView({
         </nav>
       </article>
       {jsonLd ? <JsonLd data={jsonLd} /> : null}
+      <JsonLd data={breadcrumb} />
     </main>
   );
 }

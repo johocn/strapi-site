@@ -152,7 +152,7 @@ function normalizeItem(raw: any): SectionItem | null {
     documentId: raw?.documentId,
     title: String(raw?.title ?? raw?.name ?? raw?.question ?? slug),
     slug,
-    excerpt: raw?.excerpt ?? raw?.summary ?? raw?.metaDescription ?? undefined,
+    excerpt: raw?.excerpt ?? raw?.summary ?? raw?.metaDescription ?? raw?.description ?? undefined,
     publishedAt: raw?.publishedAt,
     coverImage: raw?.coverImage,
     price: raw?.price ?? undefined,

@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DEFAULT_LOCALE, alternateLocaleSegments } from "@/lib/i18n";
-import { SITE_URL } from "@/lib/env";
 import {
   SECTION_KINDS,
   getSection,
   getSectionItemDetail,
   listSectionContent,
   listSections,
-  sectionKindLabel,
   type SectionKind,
 } from "@/lib/section";
-import { buildSectionItemMetadata } from "@/lib/section-seo";
-import { parseSectionRoute, sectionPath } from "@/lib/section-route";
+import { buildSectionItemMetadata, buildSectionMetadata } from "@/lib/section-seo";
+import { parseSectionRoute } from "@/lib/section-route";
 import { SectionDetailView } from "@/components/views/SectionDetailView";
 import { SectionListView } from "@/components/views/SectionView";
 
@@ -62,14 +60,7 @@ export async function generateMetadata({
   }
 
   const items = await listSectionContent(route.kind, section.slug, route.locale);
-  return {
-    title: `${sectionKindLabel(route.kind, route.locale)} · ${section.name} | joho.cn`,
-    description: section.seoDescription || section.description || undefined,
-    alternates: {
-      canonical: `${SITE_URL}${sectionPath(route.locale, section.slug, route.kind)}`,
-    },
-    robots: items.length === 0 ? { index: false, follow: false } : undefined,
-  };
+  return buildSectionMetadata(section, route.locale, route.kind, items.length > 0);
 }
 
 export default async function SectionKindPage({

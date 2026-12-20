@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DEFAULT_LOCALE, alternateLocaleSegments } from "@/lib/i18n";
-import { SITE_URL } from "@/lib/env";
 import {
   SECTION_KINDS,
   getSection,
@@ -9,9 +8,9 @@ import {
   listSectionFaqs,
   listSectionHighlights,
   listSections,
-  sectionKindLabel,
 } from "@/lib/section";
-import { parseSectionRoute, sectionPath } from "@/lib/section-route";
+import { buildSectionMetadata } from "@/lib/section-seo";
+import { parseSectionRoute } from "@/lib/section-route";
 import { SectionHomeView, SectionListView } from "@/components/views/SectionView";
 
 /**
@@ -47,24 +46,10 @@ export async function generateMetadata({
   const section = await getSection(route.sectionSlug, route.locale);
   if (!section) return {};
 
-  if (!route.kind) {
-    return {
-      title: section.seoTitle || `${section.name} | joho.cn`,
-      description: section.seoDescription || section.description || undefined,
-      alternates: { canonical: `${SITE_URL}${sectionPath(route.locale, section.slug)}` },
-    };
-  }
+  if (!route.kind) return buildSectionMetadata(section, route.locale);
 
-  const label = sectionKindLabel(route.kind, route.locale);
   const items = await listSectionContent(route.kind, section.slug, route.locale);
-  return {
-    title: `${label} · ${section.name} | joho.cn`,
-    description: section.seoDescription || section.description || undefined,
-    alternates: {
-      canonical: `${SITE_URL}${sectionPath(route.locale, section.slug, route.kind)}`,
-    },
-    robots: items.length === 0 ? { index: false, follow: false } : undefined,
-  };
+  return buildSectionMetadata(section, route.locale, route.kind, items.length > 0);
 }
 
 export default async function SectionPage({
