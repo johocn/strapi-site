@@ -28,6 +28,7 @@ export default function Header({ bundle, locale }: HeaderProps) {
         </Link>
         <nav className="site-nav" aria-label="主导航">
           <Link href={localizedPath(locale, "/")}>{ui.navHome}</Link>
+          <Link href="/ski">{locale === "en" ? "Ski" : "滑雪"}</Link>
           <Link href={localizedPath(locale, "/articles")}>{ui.navArticles}</Link>
         </nav>
         <LanguageSwitcher locale={locale} />

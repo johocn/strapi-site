@@ -20,10 +20,23 @@ export default async function RootLayout({
   // 构建期拉取站点配置，渲染全局站点级结构化数据（fetch 走 Next 默认缓存，构建时执行一次）
   const bundle = await getSiteConfig(SITE_URL);
   const siteName = bundle?.site?.siteName || "joho.cn";
+  const siteDescription = bundle?.site?.siteDescription || undefined;
 
   const siteJsonLd = [
-    { "@context": "https://schema.org", "@type": "Organization", name: siteName, url: SITE_URL },
-    { "@context": "https://schema.org", "@type": "WebSite", name: siteName, url: SITE_URL },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: siteName,
+      url: SITE_URL,
+      ...(siteDescription ? { description: siteDescription } : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: siteName,
+      url: SITE_URL,
+      ...(siteDescription ? { description: siteDescription } : {}),
+    },
   ];
 
   return (

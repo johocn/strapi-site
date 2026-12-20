@@ -152,6 +152,10 @@ export function SectionHomeView({
   const venues = content.venues?.length ? content.venues : DEFAULT_VENUES;
   const contact = { ...DEFAULT_CONTACT, ...(content.contact || {}) };
   const canonical = `${SITE_URL}${locale === "en" ? `/en/${section.slug}` : `/${section.slug}`}`;
+  const updated = section.updatedAt
+    ? new Date(section.updatedAt).toISOString().slice(0, 10)
+    : null;
+  const venueNames = venues.map((v) => v.name).filter(Boolean).join(" / ");
 
   const listEntries = highlights.flatMap(({ kind, items }) =>
     items
@@ -257,6 +261,8 @@ export function SectionHomeView({
         {contact.phone ? <p>电话 {contact.phone}</p> : null}
         {contact.wechat ? <p>微信 {contact.wechat}</p> : null}
         {contact.address ? <p>地址 {contact.address}</p> : null}
+        {venueNames ? <p className="ski-meta">服务雪场：{venueNames}</p> : null}
+        {updated ? <p className="ski-meta">最后更新：{updated}</p> : null}
       </section>
 
       {listItems.length > 0 ? (

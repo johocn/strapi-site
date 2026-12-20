@@ -45,6 +45,7 @@ export type Section = {
   icon?: { url?: string } | null;
   cover?: { url?: string } | null;
   order?: number;
+  updatedAt?: string;
   /** 七类已发布内容计数，键为模型名：article / geo-article / tutorial / faq / product / download / case */
   counts?: Record<string, number>;
 };
