@@ -258,9 +258,25 @@ export function SectionHomeView({
       <section className="ski-block ski-contact" id="lead">
         <h2>先聊聊，再决定上不上雪</h2>
         {contact.note ? <p>{contact.note}</p> : null}
-        {contact.phone ? <p>电话 {contact.phone}</p> : null}
+        {contact.phone ? (
+          <p>
+            电话 <a href={`tel:${contact.phone}`}>{contact.phone}</a>
+          </p>
+        ) : null}
         {contact.wechat ? <p>微信 {contact.wechat}</p> : null}
         {contact.address ? <p>地址 {contact.address}</p> : null}
+        {contact.wechatQr ? (
+          <figure className="ski-qr">
+            <img
+              src={contact.wechatQr}
+              alt="微信扫码预约滑雪课程"
+              width={220}
+              height={313}
+              loading="lazy"
+            />
+            <figcaption>微信扫码，添加好友预约</figcaption>
+          </figure>
+        ) : null}
         {venueNames ? <p className="ski-meta">服务雪场：{venueNames}</p> : null}
         {updated ? <p className="ski-meta">最后更新：{updated}</p> : null}
       </section>

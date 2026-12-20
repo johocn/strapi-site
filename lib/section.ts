@@ -23,7 +23,13 @@ export type SectionHero = {
 
 export type SectionBoardType = { name?: string; tag?: string; desc?: string };
 export type SectionVenue = { code?: string; name?: string; desc?: string; tag?: string };
-export type SectionContact = { phone?: string; wechat?: string; address?: string; note?: string };
+export type SectionContact = {
+  phone?: string;
+  wechat?: string;
+  wechatQr?: string;
+  address?: string;
+  note?: string;
+};
 
 export type SectionContent = {
   hero?: SectionHero;

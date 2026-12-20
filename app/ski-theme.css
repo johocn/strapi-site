@@ -279,6 +279,30 @@
   color: var(--ski-body, #33322d);
 }
 
+.ski-contact a {
+  color: var(--ski-primary-deep, #8f4526);
+}
+
+.ski-qr {
+  margin: 16px 0 0;
+}
+
+.ski-qr img {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--ski-radius, 18px);
+  border: 1px solid var(--ski-line, rgba(20,20,19,.12));
+  background: #fff;
+}
+
+.ski-qr figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ski-mute, #6f6d64);
+}
+
 /* ===== 列表页头部 ===== */
 .ski-list-head {
   border-top: none;
